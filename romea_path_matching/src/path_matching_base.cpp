@@ -20,9 +20,12 @@
 // romea
 #include <romea_common_utils/qos.hpp>
 #include <romea_common_utils/params/node_parameters.hpp>
+#include "romea_path_matching/path_comparator.hpp"
 
 // local
 #include "romea_path_matching/path_matching_base.hpp"
+#include <tf2_ros/buffer.h>
+#include <tf2_ros/transform_listener.h>
 
 
 namespace
@@ -32,14 +35,14 @@ const double INTERPOLATION_WINDOW_LENGTH = 3;
 const double PREDICTION_TIME_HORIZON = 0.5;
 }  // namespace
 
-namespace romea
-{
-namespace ros2
+
+namespace romea::ros2
 {
 
 //-----------------------------------------------------------------------------
 PathMatchingBase::PathMatchingBase(const rclcpp::NodeOptions & options)
-: node_(std::make_shared<rclcpp_lifecycle::LifecycleNode>("path_matching", options))
+: node_(std::make_shared<rclcpp_lifecycle::LifecycleNode>("path_matching", options)),
+  comparator_(this)
 {
   using rcl_interfaces::msg::ParameterDescriptor;
   ParameterDescriptor radius_descr;
@@ -88,8 +91,13 @@ PathMatchingBase::CallbackReturn PathMatchingBase::on_configure(const rclcpp_lif
   prediction_time_horizon_ = get_parameter<double>(node_, "prediction_time_horizon");
   interpolation_window_length_ = get_parameter<double>(node_, "interpolation_window_length");
 
+  tf_buffer_ = std::make_shared<tf2_ros::Buffer>(node_->get_clock());
+  tf_listener_ = std::make_unique<tf2_ros::TransformListener>(*tf_buffer_);
+
   display_activated_ = get_parameter<bool>(node_, "display");
   display_.init(node_, path_frame_id_);
+
+  comparator_.init(node_, tf_buffer_);
 
   match_pub_ = node_->create_publisher<PathMatchingInfo2D>("~/info", reliable(1));
 
@@ -131,5 +139,5 @@ void PathMatchingBase::reset_srv_callback_(
   reset();
 }
 
-}  // namespace ros2
-}  // namespace romea
+} // namespace romea::ros2
+

@@ -16,6 +16,8 @@
 #define ROMEA_PATH_MATCHING__PATH_MATCHING_BASE_HPP_
 
 // std
+#include <tf2_ros/buffer.h>
+#include <tf2_ros/transform_listener.h>
 #include <memory>
 #include <string>
 #include <utility>
@@ -24,6 +26,7 @@
 #include "rclcpp/rclcpp.hpp"
 #include "rclcpp_lifecycle/lifecycle_node.hpp"
 #include "nav_msgs/msg/odometry.hpp"
+#include "romea_path_matching/path_comparator.hpp"
 #include "std_srvs/srv/empty.hpp"
 
 // romea
@@ -33,9 +36,8 @@
 #include "romea_path_msgs/msg/path_matching_info2_d.hpp"
 #include "romea_path_matching/path_matching_display.hpp"
 
-namespace romea
-{
-namespace ros2
+
+namespace romea::ros2
 {
 
 class PathMatchingBase
@@ -70,6 +72,9 @@ protected:
   void reset_srv_callback_(ResetSrv::Request::SharedPtr, ResetSrv::Response::SharedPtr);
 
 protected:
+  PathMatchingDisplay display_;
+  PathComparator comparator_;
+
   double prediction_time_horizon_ = 0;
   double maximal_research_radius_ = 0;
   double interpolation_window_length_ = 0;
@@ -77,22 +82,22 @@ protected:
   bool display_activated_ = false;
 
   std::string path_frame_id_;
-  PathMatchingDisplay display_;
   core::Duration odom_stamp_;
   core::Pose2D odom_pose_;
   core::Twist2D odom_twist_;
 
   std::shared_ptr<rclcpp_lifecycle::LifecycleNode> node_;
   std::shared_ptr<rclcpp::TimerBase> timer_;
+  std::shared_ptr<tf2_ros::Buffer> tf_buffer_;
+  std::unique_ptr<tf2_ros::TransformListener> tf_listener_;
 
   rclcpp::Subscription<Odometry>::SharedPtr odom_sub_;
   rclcpp_lifecycle::LifecyclePublisher<PathMatchingInfo2D>::SharedPtr match_pub_;
   rclcpp::Service<ResetSrv>::SharedPtr reset_srv_;
-
   std::shared_ptr<StampedPublisherBase<core::DiagnosticReport>> diagnostics_pub_;
 };
 
-}  // namespace ros2
-}  // namespace romea
+} // namespace romea::ros2
+
 
 #endif  // ROMEA_PATH_MATCHING__PATH_MATCHING_BASE_HPP_
