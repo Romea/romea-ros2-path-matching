@@ -18,6 +18,7 @@
 // std
 #include <memory>
 #include <rclcpp_lifecycle/lifecycle_publisher.hpp>
+#include <romea_core_path/PathMatchedPoint2D.hpp>
 #include <string>
 
 // ros
@@ -49,6 +50,8 @@ public:
 
   void reset() override;
 
+  std::optional<const core::PathSection2D *> get_current_section() const override;
+
 private:
   void process_odom_(const Odometry & msg) override;
 
@@ -62,6 +65,8 @@ private:
   rclcpp_lifecycle::LifecyclePublisher<PathAnnotations>::SharedPtr annotations_pub_;
   double annotation_dist_max_;
   double annotation_dist_min_;
+
+  std::vector<core::PathMatchedPoint2D> matched_points_;
 };
 
 }  // namespace romea::ros2

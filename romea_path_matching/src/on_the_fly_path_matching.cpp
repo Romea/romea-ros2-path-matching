@@ -130,6 +130,11 @@ void OnTheFlyPathMatching::reset()
   }
 }
 
+std::optional<const core::PathSection2D *> OnTheFlyPathMatching::get_current_section() const
+{
+  return &path_matching_->getSection();
+}
+
 //-----------------------------------------------------------------------------
 void OnTheFlyPathMatching::process_leader_odom_(const Odometry & msg)
 {

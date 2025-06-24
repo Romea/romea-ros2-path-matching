@@ -136,6 +136,16 @@ void PathMatching::reset()
   }
 }
 
+std::optional<const core::PathSection2D *> PathMatching::get_current_section() const
+{
+  if (matched_points_.empty()) {
+    return {};
+  }
+
+  const auto & path = path_matching_->getPath();
+  return &path.getSection(matched_points_.back().sectionIndex);
+}
+
 //-----------------------------------------------------------------------------
 void PathMatching::process_odom_(const Odometry & msg)
 {
@@ -148,22 +158,22 @@ void PathMatching::process_odom_(const Odometry & msg)
   odom_pose_ = core::toPose2D(to_romea(msg.pose));
   odom_twist_ = core::toTwist2D(to_romea(msg.twist));
 
-  auto matched_points = path_matching_->match(
+  matched_points_ = path_matching_->match(
     odom_stamp_, odom_pose_, odom_twist_, prediction_time_horizon_);
 
-  if (!matched_points.empty()) {
+  if (!matched_points_.empty()) {
     match_pub_->publish(
-      to_ros_msg(msg.header.stamp, matched_points, 0, path.getLength(), odom_twist_));
+      to_ros_msg(msg.header.stamp, matched_points_, 0, path.getLength(), odom_twist_));
 
     // use the last matched point for publishing annotation (higher curvilinear abscissa)
-    const auto & last_matched_point = matched_points.back();
+    const auto & last_matched_point = matched_points_.back();
     publishNearAnnotations(last_matched_point, msg.header.stamp);
 
     if (display_activated_) {
       display_.load_curve(
         path_matching_->getCurve(
-          matched_points[0].sectionIndex,
-          matched_points[0].curveIndex));
+          matched_points_[0].sectionIndex,
+          matched_points_[0].curveIndex));
     }
   } else {
     match_pub_->publish(

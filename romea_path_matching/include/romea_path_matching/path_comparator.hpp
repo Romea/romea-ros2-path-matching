@@ -22,6 +22,7 @@
 
 // romea
 #include <romea_core_path/Path2D.hpp>
+#include <romea_core_path/PathSection2D.hpp>
 #include <romea_path_msgs/srv/path_divergence.hpp>
 
 namespace romea::ros2
@@ -35,35 +36,20 @@ struct PathComparator
   using DivergenceSrv = romea_path_msgs::srv::PathDivergence;
 
 public:
-  PathComparator(const PathMatchingBase * path_matching);
+  PathComparator(
+    const PathMatchingBase * path_matching, rclcpp_lifecycle::LifecycleNode::SharedPtr node);
 
-  void init(
-    rclcpp_lifecycle::LifecycleNode::SharedPtr node, std::shared_ptr<tf2_ros::Buffer> buffer);
-
-  void convert_path_to_section(const nav_msgs::msg::Path & path, core::PathSection2D & section);
-
-  void convert_path_to_section(
-    const nav_msgs::msg::Path & path,
-    core::PathSection2D & section,
-    const geometry_msgs::msg::TransformStamped & tf);
+  void init(std::shared_ptr<tf2_ros::Buffer> buffer);
 
   double divergence(const core::PathSection2D & ref, const core::PathSection2D & target);
 
-  Eigen::Vector2d get_direction(const core::PathSection2D & section, size_t index);
-
-  void make_offset_section(
-    const core::Path2D & path,
-    size_t begin_section_index,
-    size_t begin_point_index,
-    double length,
-    double path_offset,
-    core::PathSection2D & result);
-
 private:
-  bool service_callback_(DivergenceSrv::Request & req, DivergenceSrv::Response & res);
+  void service_callback_(
+    DivergenceSrv::Request::SharedPtr req, DivergenceSrv::Response::SharedPtr res);
 
 private:
   const PathMatchingBase * path_matching_;
+  rclcpp_lifecycle::LifecycleNode::SharedPtr node_;
   std::shared_ptr<tf2_ros::Buffer> tf_buffer_;
   rclcpp::Service<DivergenceSrv>::SharedPtr service_;
 };

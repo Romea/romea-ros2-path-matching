@@ -64,6 +64,10 @@ public:
 
   CallbackReturn on_deactivate(const rclcpp_lifecycle::State &);
 
+  [[nodiscard]] const std::string & get_frame_id() const { return path_frame_id_; }
+
+  virtual std::optional<const core::PathSection2D *> get_current_section() const = 0;
+
 protected:
   virtual void timer_callback_() = 0;
 
@@ -72,6 +76,8 @@ protected:
   void reset_srv_callback_(ResetSrv::Request::SharedPtr, ResetSrv::Response::SharedPtr);
 
 protected:
+  std::shared_ptr<rclcpp_lifecycle::LifecycleNode> node_;
+
   PathMatchingDisplay display_;
   PathComparator comparator_;
 
@@ -86,7 +92,6 @@ protected:
   core::Pose2D odom_pose_;
   core::Twist2D odom_twist_;
 
-  std::shared_ptr<rclcpp_lifecycle::LifecycleNode> node_;
   std::shared_ptr<rclcpp::TimerBase> timer_;
   std::shared_ptr<tf2_ros::Buffer> tf_buffer_;
   std::unique_ptr<tf2_ros::TransformListener> tf_listener_;

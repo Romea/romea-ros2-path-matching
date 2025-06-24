@@ -49,6 +49,8 @@ public:
 
   void reset() override;
 
+  std::optional<const core::PathSection2D *> get_current_section() const override;
+
 protected:
   void process_odom_(const Odometry & msg) override;
 

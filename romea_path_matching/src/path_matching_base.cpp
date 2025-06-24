@@ -42,7 +42,7 @@ namespace romea::ros2
 //-----------------------------------------------------------------------------
 PathMatchingBase::PathMatchingBase(const rclcpp::NodeOptions & options)
 : node_(std::make_shared<rclcpp_lifecycle::LifecycleNode>("path_matching", options)),
-  comparator_(this)
+  comparator_(this, node_)
 {
   using rcl_interfaces::msg::ParameterDescriptor;
   ParameterDescriptor radius_descr;
@@ -97,7 +97,7 @@ PathMatchingBase::CallbackReturn PathMatchingBase::on_configure(const rclcpp_lif
   display_activated_ = get_parameter<bool>(node_, "display");
   display_.init(node_, path_frame_id_);
 
-  comparator_.init(node_, tf_buffer_);
+  comparator_.init(tf_buffer_);
 
   match_pub_ = node_->create_publisher<PathMatchingInfo2D>("~/info", reliable(1));
 
