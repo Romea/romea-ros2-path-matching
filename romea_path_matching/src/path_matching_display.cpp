@@ -17,8 +17,8 @@
 #include <utility>
 
 // romea
-#include "romea_path_matching/path_matching_display.hpp"
 #include "romea_common_utils/qos.hpp"
+#include "romea_path_matching/path_matching_display.hpp"
 
 namespace romea
 {
@@ -33,6 +33,14 @@ PathMatchingDisplay::PathMatchingDisplay()
 void PathMatchingDisplay::init(
   rclcpp_lifecycle::LifecycleNode::SharedPtr node, const std::string & path_frame_id)
 {
+  node->declare_parameter("marker_color.r", 0.5);
+  node->declare_parameter("marker_color.g", 0.5);
+  node->declare_parameter("marker_color.b", 0.5);
+
+  marker_color_.r = node->get_parameter("marker_color.r").as_double();
+  marker_color_.g = node->get_parameter("marker_color.g").as_double();
+  marker_color_.b = node->get_parameter("marker_color.b").as_double();
+
   initMarkers(path_frame_id);
   marker_pub_ = node->create_publisher<MarkerArray>("~/markers", reliable(1));
   marker_pub_->on_activate();
@@ -47,9 +55,9 @@ void PathMatchingDisplay::initMarkers(const std::string & path_frame_id)
   path_marker_.type = visualization_msgs::msg::Marker::SPHERE_LIST;
   path_marker_.action = visualization_msgs::msg::Marker::ADD;
   path_marker_.pose.orientation.w = 1;
-  path_marker_.color.r = .5;
-  path_marker_.color.g = .5;
-  path_marker_.color.b = .5;
+  path_marker_.color.r = marker_color_.r;
+  path_marker_.color.g = marker_color_.g;
+  path_marker_.color.b = marker_color_.b;
   path_marker_.color.a = 1.;
 
   path_marker_.scale.x = .1;
@@ -116,9 +124,9 @@ void PathMatchingDisplay::load_path(const core::Path2D & path)
 {
   path_marker_.points.clear();
 
-  for (auto const & section : path.getSections()) {
-    auto const & x_list = section.getX();
-    auto const & y_list = section.getY();
+  for (const auto & section : path.getSections()) {
+    const auto & x_list = section.getX();
+    const auto & y_list = section.getY();
 
     for (std::size_t i = 0; i < section.size(); ++i) {
       auto & pt = path_marker_.points.emplace_back();

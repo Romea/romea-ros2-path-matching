@@ -25,11 +25,10 @@
 #include "visualization_msgs/msg/marker_array.hpp"
 
 // romea
+#include "romea_core_common/geometry/Pose2D.hpp"
 #include "romea_core_path/Path2D.hpp"
 #include "romea_core_path/PathSection2D.hpp"
 #include "romea_core_path/PathWayPoint2D.hpp"
-#include "romea_core_common/geometry/Pose2D.hpp"
-
 
 namespace romea
 {
@@ -73,6 +72,13 @@ protected:
   Marker path_marker_;
   Marker curve_marker_;
   Marker clear_marker_;
+  struct color
+  {
+    double r;
+    double g;
+    double b;
+  };
+  color marker_color_;
 };
 
 }  // namespace ros2
