@@ -42,6 +42,12 @@ public:
   using MarkerArray = visualization_msgs::msg::MarkerArray;
   using WayPoint = core::PathWayPoint2D;
   using WayPoints = std::vector<std::vector<WayPoint>>;
+  struct Color
+  {
+    double r;
+    double g;
+    double b;
+  };
 
 public:
   PathMatchingDisplay();
@@ -72,13 +78,8 @@ protected:
   Marker path_marker_;
   Marker curve_marker_;
   Marker clear_marker_;
-  struct color
-  {
-    double r;
-    double g;
-    double b;
-  };
-  color marker_color_;
+  Color path_marker_color_;
+  Color curve_marker_color_;
 };
 
 }  // namespace ros2
