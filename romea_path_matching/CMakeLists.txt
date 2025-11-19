@@ -22,6 +22,7 @@ find_package(romea_path_utils REQUIRED)
 find_package(romea_core_path REQUIRED)
 find_package(romea_core_path_matching REQUIRED)
 find_package(tf2_ros REQUIRED)
+find_package(tf2_geometry_msgs REQUIRED)
 find_package(visualization_msgs REQUIRED)
 find_package(std_srvs REQUIRED)
 find_package(diagnostic_updater REQUIRED)
@@ -46,6 +47,7 @@ ament_target_dependencies(${PROJECT_NAME}
   romea_core_path
   romea_core_path_matching
   tf2_ros
+  tf2_geometry_msgs
   visualization_msgs
   std_srvs
   diagnostic_updater

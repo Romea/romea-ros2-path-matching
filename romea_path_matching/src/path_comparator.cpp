@@ -25,7 +25,7 @@
 #include <romea_core_path/PathSection2D.hpp>
 #include <romea_core_path/PathSectionMatching2D.hpp>
 #include <tf2/utils.hpp>
-#include <utility>
+#include <tf2_geometry_msgs/tf2_geometry_msgs/tf2_geometry_msgs.hpp>
 
 #include "romea_path_matching/path_matching_base.hpp"
 
@@ -113,11 +113,7 @@ void PathComparator::service_callback_(
   DivergenceSrv::Request::SharedPtr req, DivergenceSrv::Response::SharedPtr res)
 {
   auto opt_section = path_matching_->get_current_section();
-  if (!opt_section) {
-    res->div = std::numeric_limits<double>::quiet_NaN();
-    return;
-  }
-  if (req->path.poses.empty()) {
+  if (!opt_section || req->path.poses.empty()) {
     res->div = std::numeric_limits<double>::quiet_NaN();
     return;
   }
@@ -126,8 +122,9 @@ void PathComparator::service_callback_(
 
   geometry_msgs::msg::TransformStamped robot_to_path_tf;
   try {
+    // get the last transform (no wait)
     robot_to_path_tf = tf_buffer_->lookupTransform(
-      path_matching_->get_frame_id(), req->path.header.frame_id, req->path.header.stamp);
+      path_matching_->get_frame_id(), req->path.header.frame_id, rclcpp::Time{});
   } catch (const tf2::TransformException & e) {
     RCLCPP_WARN_STREAM(node_->get_logger(), "divergence service failed: " << e.what());
     res->div = std::numeric_limits<double>::quiet_NaN();
@@ -144,6 +141,7 @@ void PathComparator::service_callback_(
   auto opt_matched_point = core::match(section, first_pose, 1, 4, 4);
 
   if (!opt_matched_point) {
+    RCLCPP_WARN(node_->get_logger(), "divergence service failed: point does not match");
     res->div = std::numeric_limits<double>::quiet_NaN();
     return;
   }
