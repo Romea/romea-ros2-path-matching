@@ -141,7 +141,6 @@ void PathComparator::service_callback_(
   auto opt_matched_point = core::match(section, first_pose, 1, 4, 4);
 
   if (!opt_matched_point) {
-    RCLCPP_WARN(node_->get_logger(), "divergence service failed: point does not match");
     res->div = std::numeric_limits<double>::quiet_NaN();
     return;
   }
