@@ -17,6 +17,10 @@
 #include <string>
 #include <utility>
 
+// ros
+#include "tf2_ros/buffer.h"
+#include "tf2_ros/transform_listener.h"
+
 // romea
 #include <romea_common_utils/qos.hpp>
 #include <romea_common_utils/params/node_parameters.hpp>
@@ -24,8 +28,6 @@
 
 // local
 #include "romea_path_matching/path_matching_base.hpp"
-#include <tf2_ros/buffer.h>
-#include <tf2_ros/transform_listener.h>
 
 
 namespace
@@ -139,5 +141,5 @@ void PathMatchingBase::reset_srv_callback_(
   reset();
 }
 
-} // namespace romea::ros2
+}  // namespace romea::ros2
 

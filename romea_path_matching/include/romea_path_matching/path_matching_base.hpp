@@ -102,7 +102,7 @@ protected:
   std::shared_ptr<StampedPublisherBase<core::DiagnosticReport>> diagnostics_pub_;
 };
 
-} // namespace romea::ros2
+}  // namespace romea::ros2
 
 
 #endif  // ROMEA_PATH_MATCHING__PATH_MATCHING_BASE_HPP_

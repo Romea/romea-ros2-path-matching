@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.8)
+cmake_minimum_required(VERSION 3.10)
 project(romea_path_matching)
 
 if(NOT CMAKE_CXX_STANDARD)
@@ -35,22 +35,21 @@ add_library(${PROJECT_NAME} SHARED
   src/path_comparator.cpp
 )
 
-ament_target_dependencies(${PROJECT_NAME}
-  rclcpp
-  rclcpp_components
-  rclcpp_lifecycle
-  nav_msgs
-  romea_common
-  romea_common_utils
-  romea_path_msgs
-  romea_path_utils
-  romea_core_path
-  romea_core_path_matching
-  tf2_ros
-  tf2_geometry_msgs
-  visualization_msgs
-  std_srvs
-  diagnostic_updater
+target_link_libraries(${PROJECT_NAME} PUBLIC
+  rclcpp::rclcpp
+  rclcpp_components::component
+  rclcpp_lifecycle::rclcpp_lifecycle
+  ${nav_msgs_TARGETS}
+  romea_common_utils::romea_common_utils
+  ${romea_path_msgs_TARGETS}
+  romea_path_utils::romea_path_utils
+  romea_core_path::romea_core_path
+  romea_core_path_matching::romea_core_path_matching
+  tf2_ros::tf2_ros
+  ${tf2_geometry_msgs_TARGETS}
+  ${visualization_msgs_TARGETS}
+  ${std_srvs_TARGETS}
+  diagnostic_updater::diagnostic_updater
 )
 
 target_include_directories(${PROJECT_NAME} PUBLIC
@@ -77,6 +76,8 @@ if(BUILD_TESTING)
   # the following line skips cpplint (only works in a git repo)
   # uncomment the line when this package is not in a git repo
   #set(ament_cmake_cpplint_FOUND TRUE)
+  list(APPEND AMENT_LINT_AUTO_EXCLUDE ament_cmake_uncrustify)
+  set(ament_cmake_flake8_CONFIG_FILE "${CMAKE_SOURCE_DIR}/../.flake8")
   ament_lint_auto_find_test_dependencies()
 endif()
 

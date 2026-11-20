@@ -15,9 +15,12 @@
 #ifndef ROMEA_PATH_MATCHING__PATH_COMPARATOR_HPP_
 #define ROMEA_PATH_MATCHING__PATH_COMPARATOR_HPP_
 
+// std
+#include <memory>
+
 // ros
 #include <nav_msgs/msg/path.hpp>
-#include <tf2_ros/buffer.h>
+#include "tf2_ros/buffer.h"
 #include <rclcpp_lifecycle/lifecycle_node.hpp>
 
 // romea
@@ -56,4 +59,4 @@ private:
 
 }  // namespace romea::ros2
 
-#endif
+#endif  // ROMEA_PATH_MATCHING__PATH_COMPARATOR_HPP_

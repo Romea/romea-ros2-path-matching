@@ -17,14 +17,15 @@
 
 // std
 #include <memory>
-#include <rclcpp_lifecycle/lifecycle_publisher.hpp>
-#include <romea_core_path/PathMatchedPoint2D.hpp>
 #include <string>
+#include <vector>
 
 // ros
 #include <rclcpp/time.hpp>
+#include <rclcpp_lifecycle/lifecycle_publisher.hpp>
 
 // romea
+#include <romea_core_path/PathMatchedPoint2D.hpp>
 #include <romea_core_path_matching/PathMatching.hpp>
 #include <romea_path_msgs/msg/path_annotations.hpp>
 
